@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocationGrasper — Visitor Analytics &amp; Click Tracking</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #263244;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 66px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand-name {
+      display: block;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-local {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .status-local::before {
+      background: var(--warning);
+    }
+
+    .status-connected {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .status-connected::before {
+      background: var(--success);
+    }
+
+    /* Consent Banner */
+    .consent-banner {
+      background: #172554;
+      border-bottom: 1px solid #1d4ed8;
+      padding: 16px 0;
+    }
+
+    .consent-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .consent-copy {
+      flex: 1 1 520px;
+    }
+
+    .consent-copy h2 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+
+    .consent-copy p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #dbeafe;
+    }
+
+    .consent-actions {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: #475569;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-neutral {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+    }
+
+    .badge-outline {
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge-new {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+    }
+
+    .badge-returning {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .badge-declined {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+
+    /* Main & Views */
+    .main-content {
+      padding: 28px 20px 48px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      background: linear-gradient(160deg, var(--surface) 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #60a5fa;
+      margin-bottom: 8px;
+    }
+
+    .hero-card h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.2;
+    }
+
+    .lead {
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    .visitor-id-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .visitor-id-box .label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .visitor-id-code {
+      font-size: 13.5px;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+
+    .visitor-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .helper-note {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Telemetry Card */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .telemetry-list {
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .telemetry-list>div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.16);
+      font-size: 13px;
+    }
+
+    .telemetry-list>div:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .telemetry-list dt {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .telemetry-list dd {
+      margin: 0;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      word-break: break-word;
+    }
+
+    /* Interactive Feature Grid */
+    .section-block {
+      margin-top: 28px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Dashboard */
+    .dashboard-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .dashboard-topbar h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .config-panel {
+      margin-bottom: 18px;
+      padding: 14px 18px;
+    }
+
+    .config-panel summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      list-style: none;
+    }
+
+    .config-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .form-row label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .form-row input,
+    .table-controls input,
+    .table-controls select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    .config-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      padding: 16px;
+    }
+
+    .kpi-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Charts */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .chart-card h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+
+    .bar-chart {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      gap: 4px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), #60a5fa);
+    }
+
+    /* Tables */
+    .table-card {
+      margin-bottom: 18px;
+    }
+
+    .table-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .table-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .table-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .empty-cell {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 10px;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0;
+      background: var(--surface);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+
+      .hero-grid,
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◎</span>
+        <div>
+          <span class="brand-name">LocationGrasper</span>
+          <span class="brand-sub">Vanilla JS + Google Sheets Analytics</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary">
+        <button id="tab-landing" class="nav-tab active" data-view="landing" type="button">
+          Landing Page
+        </button>
+        <button id="tab-dashboard" class="nav-tab" data-view="dashboard" type="button">
+          Analytics Dashboard
+        </button>
+      </nav>
+
+      <div class="header-status">
+        <span id="backend-badge" class="status-pill status-local" title="Backend connection status">
+          Local Preview Mode
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Privacy & Consent Disclosure Banner -->
+  <aside id="consent-banner" class="consent-banner hidden" role="dialog" aria-live="polite"
+    aria-label="Analytics data collection notice">
+    <div class="container consent-inner">
+      <div class="consent-copy">
+        <h2>Analytics &amp; Privacy Disclosure</h2>
+        <p>
+          With your consent, this site collects your visit timestamp, a pseudonymous
+          <strong>Visitor ID</strong> (stored in <code>localStorage</code> for duplicate-visit detection),
+          approximate IP-based location &amp; ISP, browser/OS/device details, screen resolution,
+          language, timezone, referrer, page URL, and button/link clicks, and stores them in
+          <strong>Google Sheets</strong>. Precise GPS coordinates (latitude/longitude) are
+          <strong>never</strong> collected unless you explicitly click "Share Precise Location".
+        </p>
+      </div>
+      <div class="consent-actions">
+        <button id="btn-decline-consent" class="btn btn-ghost" type="button">
+          Decline
+        </button>
+        <button id="btn-accept-consent" class="btn btn-primary" type="button">
+          Accept &amp; Continue
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="container main-content">
+    <!-- ==================== LANDING PAGE VIEW ==================== -->
+    <section id="view-landing" class="view active" aria-labelledby="landing-heading">
+      <div class="hero-grid">
+        <div class="hero-card">
+          <div class="eyebrow">Real-Time Visitor Telemetry</div>
+          <h1 id="landing-heading">Transparent Visitor &amp; Click Analytics</h1>
+          <p class="lead">
+            Every page visit and interaction on this landing page is captured in vanilla
+            JavaScript and synced directly to a Google Sheet via Google Apps Script — no
+            frameworks, no third-party trackers.
+          </p>
+
+          <div class="visitor-id-box">
+            <div>
+              <span class="label">Your Unique Visitor ID</span>
+              <code id="display-visitor-id" class="visitor-id-code">Pending consent...</code>
+            </div>
+            <div class="visitor-badges">
+              <span id="display-visit-status" class="badge badge-neutral">Awaiting Consent</span>
+              <span id="display-visit-count" class="badge badge-outline">Visits: 0</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button id="btn-cta-start" class="btn btn-primary" data-track="Hero: Get Started" type="button">
+              Get Started
+            </button>
+            <button id="btn-request-geo" class="btn btn-secondary" data-track="Hero: Share Precise Location"
+              type="button">
+              Share Precise Location (Optional)
+            </button>
+            <a id="link-open-dashboard" class="btn btn-ghost" href="#dashboard" data-track="Hero: Open Dashboard">
+              Open Dashboard &rarr;
+            </a>
+          </div>
+          <p id="geo-status-note" class="helper-note">
+            Precise latitude &amp; longitude require your explicit browser permission.
+          </p>
+        </div>
+
+        <!-- Live Collected Data Transparency Card -->
+        <div class="card telemetry-card">
+          <div class="card-header">
+            <h2>Your Current Session Data</h2>
+            <span id="consent-state-pill" class="badge badge-neutral">Consent: Pending</span>
+          </div>
+          <dl id="live-telemetry-list" class="telemetry-list">
+            <div>
+              <dt>Timestamp</dt>
+              <dd id="t-timestamp">—</dd>
+            </div>
+            <div>
+              <dt>IP Address</dt>
+              <dd id="t-ip">—</dd>
+            </div>
+            <div>
+              <dt>Approx. Location</dt>
+              <dd id="t-location">—</dd>
+            </div>
+            <div>
+              <dt>Precise Lat / Lon</dt>
+              <dd id="t-coords">Not permitted</dd>
+            </div>
+            <div>
+              <dt>ISP / Network</dt>
+              <dd id="t-isp">—</dd>
+            </div>
+            <div>
+              <dt>Browser</dt>
+              <dd id="t-browser">—</dd>
+            </div>
+            <div>
+              <dt>OS &amp; Device</dt>
+              <dd id="t-os-device">—</dd>
+            </div>
+            <div>
+              <dt>Screen Resolution</dt>
+              <dd id="t-screen">—</dd>
+            </div>
+            <div>
+              <dt>Language / Timezone</dt>
+              <dd id="t-lang-tz">—</dd>
+            </div>
+            <div>
+              <dt>Referrer URL</dt>
+              <dd id="t-referrer">—</dd>
+            </div>
+            <div>
+              <dt>Page URL</dt>
+              <dd id="t-page-url">—</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Interactive Click-Tracking Playground -->
+      <section class="section-block" aria-labelledby="interactions-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="interactions-heading">Interactive Tracked Elements</h2>
+            <p class="muted">Click any card, button, or link below to test live click tracking.</p>
+          </div>
+          <span id="session-click-counter" class="badge badge-outline">Session Clicks: 0</span>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card feature-card">
+            <h3>Duplicate Visitor Detection</h3>
+            <p>
+              Persists a UUID in <code>localStorage</code> and cross-checks it on the Apps Script
+              backend to distinguish <strong>New</strong> vs <strong>Returning</strong> visitors.
+            </p>
+            <button class="btn btn-secondary btn-sm" data-track="Card: Duplicate Detection Info" type="button">
+              Inspect Detection
+            </button>
+          </article>
+
+          <article class="card feature-card">
+            <h3>Google Sheets Storage</h3>
+            <p>
+              Appends structured records into <code>Visitors</code>, <code>Visits</code>, and
+              <code>Clicks</code> tabs using Google Apps Script <code>doPost</code> &amp; <code>doGet</code>.
+            </p>
+            <button class="btn btn-secondary btn-sm" data-track="Card: Google Sheets Info" type="button">
+              Test Click Event
+            </button>
+          </article>
+
+          <article class="card feature-card">
+            <h3>Privacy-First Controls</h3>
+            <p>
+              Analytics only run after explicit user consent. Geolocation is gated behind a separate
+              user-initiated browser prompt.
+            </p>
+            <a class="btn btn-secondary btn-sm" href="#privacy-controls" data-track="Card: Privacy Controls Link">
+              Manage Privacy
+            </a>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="view" aria-labelledby="dashboard-heading">
+      <div class="dashboard-topbar">
+        <div>
+          <h1 id="dashboard-heading">Analytics Dashboard</h1>
+          <p class="muted">Live visitor records, duplicate detection, and click-tracking metrics.</p>
+        </div>
+        <div class="dashboard-actions">
+          <button id="btn-refresh-dashboard" class="btn btn-primary btn-sm" type="button">
+            Refresh Data
+          </button>
+          <button id="btn-export-csv" class="btn btn-secondary btn-sm" type="button">
+            Export CSV
+          </button>
+          <button id="btn-clear-local" class="btn btn-ghost btn-sm" type="button">
+            Clear Local Cache
+          </button>
+        </div>
+      </div>
+
+      <!-- Backend Configuration Panel -->
+      <details class="card config-panel" id="config-panel">
+        <summary>
+          <span>Google Sheets &amp; IP Endpoint Configuration</span>
+          <span id="config-summary-status" class="muted">Using local storage fallback</span>
+        </summary>
+        <div class="config-body">
+          <div class="form-row">
+            <label for="input-gas-url">Google Apps Script Web App URL (<code>/exec</code>)</label>
+            <input id="input-gas-url" type="url"
+              placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" />
+          </div>
+          <div class="form-row">
+            <label for="input-ip-url">Server-Side IP Endpoint (Optional — defaults to ipwho.is)</label>
+            <input id="input-ip-url" type="url" placeholder="https://your-domain.com/api/ip" />
+          </div>
+          <div class="config-actions">
+            <button id="btn-save-config" class="btn btn-primary btn-sm" type="button">Save &amp; Sync</button>
+            <button id="btn-test-gas" class="btn btn-secondary btn-sm" type="button">Test Connection</button>
+            <span id="config-feedback" class="helper-note"></span>
+          </div>
+        </div>
+      </details>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="card kpi-card">
+          <span class="kpi-label">Total Visits</span>
+          <strong id="kpi-total-visits" class="kpi-value">0</strong>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Unique Visitors</span>
+          <strong id="kpi-unique-visitors" class="kpi-value">0</strong>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Returning (Duplicate)</span>
+          <strong id="kpi-returning-visitors" class="kpi-value">0</strong>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">Total Clicks</span>
+          <strong id="kpi-total-clicks" class="kpi-value">0</strong>
+        </div>
+        <div class="card kpi-card">
+          <span class="kpi-label">GPS Opt-Ins</span>
+          <strong id="kpi-geo-optins" class="kpi-value">0</strong>
+        </div>
+      </div>
+
+      <!-- Breakdown Charts -->
+      <div class="charts-grid">
+        <div class="card chart-card">
+          <h3>Top Browsers</h3>
+          <div id="chart-browsers" class="bar-chart"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Operating Systems &amp; Devices</h3>
+          <div id="chart-os" class="bar-chart"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Top Locations</h3>
+          <div id="chart-locations" class="bar-chart"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Top Clicked Elements</h3>
+          <div id="chart-clicks" class="bar-chart"></div>
+        </div>
+      </div>
+
+      <!-- Visitor Records Table -->
+      <div class="card table-card">
+        <div class="table-header">
+          <h2>Visitor Records</h2>
+          <div class="table-controls">
+            <input id="filter-search" type="search" placeholder="Search ID, IP, city, browser..." />
+            <select id="filter-status" aria-label="Filter by visit status">
+              <option value="all">All Visitors</option>
+              <option value="New">New Only</option>
+              <option value="Returning">Returning Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Visitor ID</th>
+                <th>Status</th>
+                <th>Visits</th>
+                <th>Last Seen</th>
+                <th>IP Address</th>
+                <th>Location</th>
+                <th>Coords</th>
+                <th>ISP</th>
+                <th>Browser / OS / Device</th>
+                <th>Screen</th>
+                <th>Referrer</th>
+              </tr>
+            </thead>
+            <tbody id="visitors-tbody">
+              <tr>
+                <td colspan="11" class="empty-cell">No visitor records yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Click Events Table -->
+      <div class="card table-card">
+        <div class="table-header">
+          <h2>Recent Click Events</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Visitor ID</th>
+                <th>Tag</th>
+                <th>Label</th>
+                <th>Target URL</th>
+                <th>Page URL</th>
+              </tr>
+            </thead>
+            <tbody id="clicks-tbody">
+              <tr>
+                <td colspan="6" class="empty-cell">No click events recorded yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer with Privacy Controls -->
+  <footer id="privacy-controls" class="site-footer">
+    <div class="container footer-inner">
+      <p class="muted">
+        LocationGrasper &bull; Pure HTML, CSS &amp; Vanilla JS &bull; Google Sheets via Apps Script
+      </p>
+      <div class="footer-actions">
+        <button id="btn-open-privacy" class="btn btn-ghost btn-sm" type="button">
+          Privacy &amp; Consent Settings
+        </button>
+        <button id="btn-reset-visitor" class="btn btn-ghost btn-sm" type="button">
+          Reset My Visitor ID
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * LocationGrasper — Vanilla JS Visitor Analytics & Click Tracking
+     *
+     * Configure GAS_WEB_APP_URL below after deploying gas/Code.gs as a Web App,
+     * or set it directly in the Analytics Dashboard configuration panel.
+     */
+
+    const DEFAULT_CONFIG = {
+      gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbzNty5Yf1CXHEll012UMWiVUPNci2HNEVuoDwRMadOzYmn4fLDPiY_48RymytmjcZSu/exec', // e.g. 'https://script.google.com/macros/s/YOUR_ID/exec'
+      ipEndpoint: '',   // Optional server-side IP endpoint, e.g. '/api/ip'
+    };
+
+    const STORAGE_KEYS = {
+      CONSENT: 'lg_consent',
+      VISITOR_ID: 'lg_visitor_id',
+      CONFIG: 'lg_config',
+      LOCAL_DB: 'lg_local_db',
+    };
+
+    const state = {
+      config: loadConfig(),
+      consent: localStorage.getItem(STORAGE_KEYS.CONSENT), // 'accepted' | 'declined' | null
+      visitorId: null,
+      sessionId: getOrCreateSessionId(),
+      sessionClicks: 0,
+      currentVisit: null,
+      dashboardData: {
+        summary: { uniqueVisitors: 0, totalVisits: 0, returningVisitors: 0, totalClicks: 0, geoOptIns: 0 },
+        visitors: [],
+        clicks: [],
+      },
+    };
+
+    /* ==================== INITIALIZATION ==================== */
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindNavigation();
+      bindConsentControls();
+      bindInteractionTracking();
+      bindDashboardControls();
+      syncConfigInputs();
+      updateBackendBadge();
+
+      if (window.location.hash === '#dashboard') {
+        switchView('dashboard');
+      }
+
+      startAnalyticsSession();
+
+      // if (state.consent === 'accepted') {
+      //   startAnalyticsSession();
+      // } else if (state.consent === 'declined') {
+      //   renderDeclinedState();
+      // } else {
+      //   showConsentBanner();
+      // }
+    });
+
+    /* ==================== CONFIGURATION ==================== */
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG) || '{}');
+        return {
+          gasWebAppUrl: saved.gasWebAppUrl || DEFAULT_CONFIG.gasWebAppUrl,
+          ipEndpoint: saved.ipEndpoint || DEFAULT_CONFIG.ipEndpoint,
+        };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function saveConfig(gasWebAppUrl, ipEndpoint) {
+      state.config = {
+        gasWebAppUrl: gasWebAppUrl.trim(),
+        ipEndpoint: ipEndpoint.trim(),
+      };
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(state.config));
+      updateBackendBadge();
+    }
+
+    function syncConfigInputs() {
+      const gasInput = document.getElementById('input-gas-url');
+      const ipInput = document.getElementById('input-ip-url');
+      if (gasInput) gasInput.value = state.config.gasWebAppUrl;
+      if (ipInput) ipInput.value = state.config.ipEndpoint;
+    }
+
+    function updateBackendBadge() {
+      const badge = document.getElementById('backend-badge');
+      const summaryStatus = document.getElementById('config-summary-status');
+      if (state.config.gasWebAppUrl) {
+        badge.textContent = 'Google Sheets Connected';
+        badge.className = 'status-pill status-connected';
+        if (summaryStatus) summaryStatus.textContent = 'Connected to Google Apps Script';
+      } else {
+        badge.textContent = 'Local Preview Mode';
+        badge.className = 'status-pill status-local';
+        if (summaryStatus) summaryStatus.textContent = 'Using local storage fallback';
+      }
+    }
+
+    /* ==================== CONSENT & PRIVACY ==================== */
+
+    function showConsentBanner() {
+      document.getElementById('consent-banner').classList.remove('hidden');
+    }
+
+    function hideConsentBanner() {
+      document.getElementById('consent-banner').classList.add('hidden');
+    }
+
+    function bindConsentControls() {
+      document.getElementById('btn-accept-consent').addEventListener('click', () => {
+        state.consent = 'accepted';
+        localStorage.setItem(STORAGE_KEYS.CONSENT, 'accepted');
+        hideConsentBanner();
+        startAnalyticsSession();
+      });
+
+      document.getElementById('btn-decline-consent').addEventListener('click', () => {
+        state.consent = 'declined';
+        localStorage.setItem(STORAGE_KEYS.CONSENT, 'declined');
+        hideConsentBanner();
+        renderDeclinedState();
+      });
+
+      document.getElementById('btn-open-privacy').addEventListener('click', () => {
+        showConsentBanner();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('btn-reset-visitor').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.VISITOR_ID);
+        state.visitorId = null;
+        if (state.consent === 'accepted') {
+          startAnalyticsSession();
+        } else {
+          document.getElementById('display-visitor-id').textContent = 'Reset — awaiting consent';
+        }
+      });
+    }
+
+    function renderDeclinedState() {
+      document.getElementById('display-visitor-id').textContent = 'Disabled (Consent Declined)';
+      const statusBadge = document.getElementById('display-visit-status');
+      statusBadge.textContent = 'Opted Out';
+      statusBadge.className = 'badge badge-declined';
+      const consentPill = document.getElementById('consent-state-pill');
+      consentPill.textContent = 'Consent: Declined';
+      consentPill.className = 'badge badge-declined';
+    }
+
+    /* ==================== VISITOR ID & ANALYTICS ==================== */
+
+    function generateUUID() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    function getOrCreateVisitorId() {
+      let id = localStorage.getItem(STORAGE_KEYS.VISITOR_ID);
+      if (!id) {
+        id = 'vis_' + generateUUID();
+        localStorage.setItem(STORAGE_KEYS.VISITOR_ID, id);
+      }
+      return id;
+    }
+
+    function getOrCreateSessionId() {
+      let id = sessionStorage.getItem('lg_session_id');
+      if (!id) {
+        id = 'ses_' + generateUUID().slice(0, 8);
+        sessionStorage.setItem('lg_session_id', id);
+      }
+      return id;
+    }
+
+    async function startAnalyticsSession() {
+      state.visitorId = getOrCreateVisitorId();
+      document.getElementById('display-visitor-id').textContent = state.visitorId;
+
+      const consentPill = document.getElementById('consent-state-pill');
+      consentPill.textContent = 'Consent: Accepted';
+      consentPill.className = 'badge badge-new';
+
+      const env = collectEnvironmentInfo();
+      const network = await fetchIpAndGeo();
+
+      const visitPayload = {
+        visitorId: state.visitorId,
+        sessionId: state.sessionId,
+        timestamp: new Date().toISOString(),
+        ipAddress: network.ip,
+        city: network.city,
+        state: network.state,
+        country: network.country,
+        latitude: '',
+        longitude: '',
+        geoPermission: 'not_requested',
+        isp: network.isp,
+        browser: env.browser,
+        browserVersion: env.browserVersion,
+        os: env.os,
+        deviceType: env.deviceType,
+        screenResolution: env.screenResolution,
+        language: env.language,
+        timezone: env.timezone,
+        referrerUrl: env.referrerUrl,
+        pageUrl: env.pageUrl,
+        consentGiven: true,
+      };
+
+      state.currentVisit = visitPayload;
+      renderLiveTelemetry(visitPayload);
+
+      // Record visit locally & remotely (with duplicate visitor detection)
+      const localResult = recordLocalVisit(visitPayload);
+      let serverResult = null;
+
+      if (state.config.gasWebAppUrl) {
+        serverResult = await postToGas('visit', visitPayload);
+      }
+
+      const finalStatus = (serverResult && serverResult.visitStatus) || localResult.visitStatus;
+      const finalCount = (serverResult && serverResult.visitCount) || localResult.visitCount;
+
+      updateVisitorStatusBadges(finalStatus, finalCount);
+    }
+
+    function updateVisitorStatusBadges(status, count) {
+      const statusEl = document.getElementById('display-visit-status');
+      const countEl = document.getElementById('display-visit-count');
+
+      statusEl.textContent = status === 'Returning' ? 'Returning (Duplicate ID)' : 'New Visitor';
+      statusEl.className = status === 'Returning' ? 'badge badge-returning' : 'badge badge-new';
+      countEl.textContent = `Visits: ${count}`;
+    }
+
+    function collectEnvironmentInfo() {
+      const ua = navigator.userAgent || '';
+      const { browser, browserVersion } = parseBrowser(ua);
+      const os = parseOS(ua);
+      const deviceType = parseDeviceType(ua);
+
+      return {
+        browser,
+        browserVersion,
+        os,
+        deviceType,
+        screenResolution: `${window.screen.width}x${window.screen.height}`,
+        language: navigator.language || (navigator.languages && navigator.languages[0]) || 'Unknown',
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown',
+        referrerUrl: document.referrer || 'Direct',
+        pageUrl: window.location.href,
+      };
+    }
+
+    function parseBrowser(ua) {
+      const rules = [
+        { name: 'Edge', regex: /Edg\/([\d.]+)/ },
+        { name: 'Opera', regex: /(?:OPR|Opera)\/([\d.]+)/ },
+        { name: 'Chrome', regex: /Chrome\/([\d.]+)/ },
+        { name: 'Firefox', regex: /Firefox\/([\d.]+)/ },
+        { name: 'Safari', regex: /Version\/([\d.]+).*Safari/ },
+      ];
+      for (const rule of rules) {
+        const match = ua.match(rule.regex);
+        if (match) return { browser: rule.name, browserVersion: match[1] };
+      }
+      return { browser: 'Unknown', browserVersion: '' };
+    }
+
+    function parseOS(ua) {
+      if (/Windows NT 10\.0/.test(ua)) return 'Windows 10/11';
+      if (/Windows NT/.test(ua)) return 'Windows';
+      if (/iPhone|iPad|iPod/.test(ua)) return 'iOS';
+      if (/Android/.test(ua)) return 'Android';
+      if (/Mac OS X/.test(ua)) return 'macOS';
+      if (/CrOS/.test(ua)) return 'ChromeOS';
+      if (/Linux/.test(ua)) return 'Linux';
+      return 'Unknown';
+    }
+
+    function parseDeviceType(ua) {
+      if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) {
+        return 'Tablet';
+      }
+      if (/Mobi|iPhone|iPod|Android.*Mobile|BlackBerry|IEMobile/i.test(ua)) {
+        return 'Mobile';
+      }
+      return 'Desktop';
+    }
+
+    async function fetchIpAndGeo() {
+      const fallback = { ip: 'Unavailable', city: 'Unknown', state: 'Unknown', country: 'Unknown', isp: 'Unavailable' };
+      const endpoint = state.config.ipEndpoint || 'https://ipwho.is/';
+
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) return fallback;
+        const data = await res.json();
+
+        // Normalize both custom /api/ip responses and ipwho.is responses
+        if (data.success === false) return fallback;
+        return {
+          ip: data.ip || data.ipAddress || 'Unavailable',
+          city: data.city || 'Unknown',
+          state: data.region || data.state || 'Unknown',
+          country: data.country || data.country_name || 'Unknown',
+          isp: (data.connection && (data.connection.isp || data.connection.org)) || data.isp || data.org || 'Unavailable',
+        };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function renderLiveTelemetry(v) {
+      document.getElementById('t-timestamp').textContent = new Date(v.timestamp).toLocaleString();
+      document.getElementById('t-ip').textContent = v.ipAddress;
+      document.getElementById('t-location').textContent = [v.city, v.state, v.country].filter(Boolean).join(', ');
+      document.getElementById('t-coords').textContent =
+        v.latitude !== '' && v.longitude !== '' ? `${v.latitude}, ${v.longitude}` : 'Not permitted';
+      document.getElementById('t-isp').textContent = v.isp;
+      document.getElementById('t-browser').textContent = `${v.browser} ${v.browserVersion}`.trim();
+      document.getElementById('t-os-device').textContent = `${v.os} (${v.deviceType})`;
+      document.getElementById('t-screen').textContent = v.screenResolution;
+      document.getElementById('t-lang-tz').textContent = `${v.language} / ${v.timezone}`;
+      document.getElementById('t-referrer').textContent = v.referrerUrl;
+      document.getElementById('t-page-url').textContent = v.pageUrl;
+    }
+
+    /* ==================== EXPLICIT GEOLOCATION ==================== */
+
+    function requestPreciseGeolocation() {
+      const note = document.getElementById('geo-status-note');
+
+      if (state.consent !== 'accepted') {
+        note.textContent = 'Please accept the analytics disclosure first before sharing location.';
+        showConsentBanner();
+        return;
+      }
+
+      if (!('geolocation' in navigator)) {
+        note.textContent = 'Geolocation is not supported by your browser.';
+        return;
+      }
+
+      note.textContent = 'Requesting browser location permission...';
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lon = Number(pos.coords.longitude.toFixed(6));
+          note.textContent = `Precise location shared: ${lat}, ${lon}`;
+
+          if (state.currentVisit) {
+            state.currentVisit.latitude = lat;
+            state.currentVisit.longitude = lon;
+            state.currentVisit.geoPermission = 'granted';
+            renderLiveTelemetry(state.currentVisit);
+          }
+
+          const geoPayload = {
+            visitorId: state.visitorId,
+            timestamp: new Date().toISOString(),
+            latitude: lat,
+            longitude: lon,
+            geoPermission: 'granted',
+          };
+
+          updateLocalGeo(geoPayload);
+          if (state.config.gasWebAppUrl) {
+            await postToGas('geo_update', geoPayload);
+          }
+        },
+        (err) => {
+          note.textContent = `Location permission not granted (${err.message}).`;
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
+    /* ==================== CLICK TRACKING ==================== */
+
+    function bindInteractionTracking() {
+      document.getElementById('btn-request-geo').addEventListener('click', requestPreciseGeolocation);
+
+      document.getElementById('link-open-dashboard').addEventListener('click', (e) => {
+        e.preventDefault();
+        switchView('dashboard');
+      });
+
+      // Delegated click listener for tracked buttons & links
+      document.addEventListener('click', (event) => {
+        if (state.consent !== 'accepted') return;
+
+        const target = event.target.closest('[data-track], a, button');
+        if (!target) return;
+
+        // Ignore internal consent/dashboard utility buttons unless explicitly tagged
+        if (target.closest('#consent-banner') || target.closest('.config-panel')) return;
+
+        const label =
+          target.getAttribute('data-track') ||
+          (target.textContent || '').trim().slice(0, 60) ||
+          target.tagName;
+
+        const clickPayload = {
+          timestamp: new Date().toISOString(),
+          visitorId: state.visitorId,
+          sessionId: state.sessionId,
+          elementTag: target.tagName.toLowerCase(),
+          elementLabel: label,
+          elementId: target.id || '',
+          targetUrl: target.getAttribute('href') || '',
+          pageUrl: window.location.href,
+        };
+
+        state.sessionClicks += 1;
+        document.getElementById('session-click-counter').textContent = `Session Clicks: ${state.sessionClicks}`;
+
+        recordLocalClick(clickPayload);
+        if (state.config.gasWebAppUrl) {
+          postToGas('click', clickPayload);
+        }
+      });
+    }
+
+    /* ==================== GOOGLE APPS SCRIPT TRANSPORT ==================== */
+
+    async function postToGas(action, payload) {
+      if (!state.config.gasWebAppUrl) return null;
+      try {
+        // Use text/plain to send a CORS "simple request" without OPTIONS preflight
+        const res = await fetch(state.config.gasWebAppUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload }),
+        });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (err) {
+        console.warn('Apps Script POST failed:', err);
+        return null;
+      }
+    }
+
+    async function fetchDashboardFromGas() {
+      if (!state.config.gasWebAppUrl) return null;
+      const url = `${state.config.gasWebAppUrl}?action=dashboard&_=${Date.now()}`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Apps Script error');
+      return data;
+    }
+
+    /* ==================== LOCAL STORAGE FALLBACK ==================== */
+
+    function getLocalDb() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_DB) || '{"visitors":[],"clicks":[]}');
+      } catch {
+        return { visitors: [], clicks: [] };
+      }
+    }
+
+    function saveLocalDb(db) {
+      localStorage.setItem(STORAGE_KEYS.LOCAL_DB, JSON.stringify(db));
+    }
+
+    function recordLocalVisit(v) {
+      const db = getLocalDb();
+      const existing = db.visitors.find((item) => item['Visitor ID'] === v.visitorId);
+
+      if (existing) {
+        existing['Last Seen'] = v.timestamp;
+        existing['Visit Status'] = 'Returning';
+        existing['Visit Count'] = Number(existing['Visit Count'] || 1) + 1;
+        existing['IP Address'] = v.ipAddress;
+        existing['City'] = v.city;
+        existing['State/Region'] = v.state;
+        existing['Country'] = v.country;
+        existing['ISP / Network'] = v.isp;
+        existing['Page URL'] = v.pageUrl;
+        saveLocalDb(db);
+        return { isDuplicate: true, visitStatus: 'Returning', visitCount: existing['Visit Count'] };
+      }
+
+      db.visitors.unshift({
+        'Visitor ID': v.visitorId,
+        'First Seen': v.timestamp,
+        'Last Seen': v.timestamp,
+        'Visit Status': 'New',
+        'Visit Count': 1,
+        'IP Address': v.ipAddress,
+        'City': v.city,
+        'State/Region': v.state,
+        'Country': v.country,
+        'Latitude': v.latitude,
+        'Longitude': v.longitude,
+        'Geo Permission': v.geoPermission,
+        'ISP / Network': v.isp,
+        'Browser': v.browser,
+        'Browser Version': v.browserVersion,
+        'OS': v.os,
+        'Device Type': v.deviceType,
+        'Screen Resolution': v.screenResolution,
+        'Language': v.language,
+        'Timezone': v.timezone,
+        'Referrer URL': v.referrerUrl,
+        'Page URL': v.pageUrl,
+      });
+      saveLocalDb(db);
+      return { isDuplicate: false, visitStatus: 'New', visitCount: 1 };
+    }
+
+    function updateLocalGeo(geo) {
+      const db = getLocalDb();
+      const existing = db.visitors.find((item) => item['Visitor ID'] === geo.visitorId);
+      if (existing) {
+        existing['Latitude'] = geo.latitude;
+        existing['Longitude'] = geo.longitude;
+        existing['Geo Permission'] = geo.geoPermission;
+        existing['Last Seen'] = geo.timestamp;
+        saveLocalDb(db);
+      }
+    }
+
+    function recordLocalClick(c) {
+      const db = getLocalDb();
+      db.clicks.unshift({
+        'Timestamp': c.timestamp,
+        'Visitor ID': c.visitorId,
+        'Session ID': c.sessionId,
+        'Element Tag': c.elementTag,
+        'Element Label': c.elementLabel,
+        'Element ID': c.elementId,
+        'Target URL': c.targetUrl,
+        'Page URL': c.pageUrl,
+      });
+      if (db.clicks.length > 200) db.clicks.length = 200;
+      saveLocalDb(db);
+    }
+
+    /* ==================== NAVIGATION & DASHBOARD ==================== */
+
+    function bindNavigation() {
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchView(btn.dataset.view);
+        });
+      });
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.view === viewName);
+      });
+      document.querySelectorAll('.view').forEach((section) => {
+        section.classList.toggle('active', section.id === `view-${viewName}`);
+      });
+      if (viewName === 'dashboard') {
+        refreshDashboard();
+      }
+    }
+
+    function bindDashboardControls() {
+      document.getElementById('btn-refresh-dashboard').addEventListener('click', refreshDashboard);
+      document.getElementById('filter-search').addEventListener('input', renderDashboardTables);
+      document.getElementById('filter-status').addEventListener('change', renderDashboardTables);
+      document.getElementById('btn-export-csv').addEventListener('click', exportVisitorsCsv);
+
+      document.getElementById('btn-clear-local').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEYS.LOCAL_DB);
+        refreshDashboard();
+      });
+
+      document.getElementById('btn-save-config').addEventListener('click', () => {
+        const gasUrl = document.getElementById('input-gas-url').value;
+        const ipUrl = document.getElementById('input-ip-url').value;
+        saveConfig(gasUrl, ipUrl);
+        document.getElementById('config-feedback').textContent = 'Configuration saved.';
+        refreshDashboard();
+      });
+
+      document.getElementById('btn-test-gas').addEventListener('click', async () => {
+        const gasUrl = document.getElementById('input-gas-url').value.trim();
+        const feedback = document.getElementById('config-feedback');
+        if (!gasUrl) {
+          feedback.textContent = 'Enter a Google Apps Script /exec URL first.';
+          return;
+        }
+        feedback.textContent = 'Testing connection...';
+        try {
+          const res = await fetch(`${gasUrl}?action=ping&_=${Date.now()}`);
+          const data = await res.json();
+          feedback.textContent = data.ok ? 'Connected! Apps Script responded OK.' : 'Error: ' + data.error;
+        } catch (err) {
+          feedback.textContent = 'Connection failed: ' + err.message;
+        }
+      });
+    }
+
+    async function refreshDashboard() {
+      if (state.config.gasWebAppUrl) {
+        try {
+          const remote = await fetchDashboardFromGas();
+          state.dashboardData = {
+            summary: remote.summary,
+            visitors: remote.visitors || [],
+            clicks: remote.clicks || [],
+          };
+          renderDashboard();
+          return;
+        } catch (err) {
+          document.getElementById('config-feedback').textContent =
+            'Could not fetch from Google Sheets (' + err.message + '). Showing local cache.';
+        }
+      }
+
+      const db = getLocalDb();
+      const totalVisits = db.visitors.reduce((sum, v) => sum + Number(v['Visit Count'] || 1), 0);
+      const returningVisitors = db.visitors.filter((v) => Number(v['Visit Count'] || 1) > 1).length;
+      const geoOptIns = db.visitors.filter((v) => v['Geo Permission'] === 'granted').length;
+
+      state.dashboardData = {
+        summary: {
+          uniqueVisitors: db.visitors.length,
+          totalVisits,
+          returningVisitors,
+          totalClicks: db.clicks.length,
+          geoOptIns,
+        },
+        visitors: db.visitors,
+        clicks: db.clicks,
+      };
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const { summary, visitors, clicks } = state.dashboardData;
+      document.getElementById('kpi-total-visits').textContent = summary.totalVisits;
+      document.getElementById('kpi-unique-visitors').textContent = summary.uniqueVisitors;
+      document.getElementById('kpi-returning-visitors').textContent = summary.returningVisitors;
+      document.getElementById('kpi-total-clicks').textContent = summary.totalClicks;
+      document.getElementById('kpi-geo-optins').textContent = summary.geoOptIns;
+
+      renderBarChart('chart-browsers', countBy(visitors, (v) => v['Browser'] || 'Unknown'));
+      renderBarChart('chart-os', countBy(visitors, (v) => `${v['OS'] || 'Unknown'} (${v['Device Type'] || 'Unknown'})`));
+      renderBarChart('chart-locations', countBy(visitors, (v) => `${v['City'] || 'Unknown'}, ${v['Country'] || 'Unknown'}`));
+      renderBarChart('chart-clicks', countBy(clicks, (c) => c['Element Label'] || c['Element Tag'] || 'Unknown'));
+
+      renderDashboardTables();
+    }
+
+    function countBy(items, keyFn) {
+      const map = new Map();
+      items.forEach((item) => {
+        const key = keyFn(item);
+        map.set(key, (map.get(key) || 0) + 1);
+      });
+      return Array.from(map.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+    }
+
+    function renderBarChart(containerId, entries) {
+      const el = document.getElementById(containerId);
+      if (!entries.length) {
+        el.innerHTML = '<p class="muted">No data yet.</p>';
+        return;
+      }
+      const max = entries[0][1] || 1;
+      el.innerHTML = entries
+        .map(([label, count]) => {
+          const pct = Math.round((count / max) * 100);
+          return `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escapeHtml(label)}</span>
+            <strong>${count}</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+        })
+        .join('');
+    }
+
+    function renderDashboardTables() {
+      const search = (document.getElementById('filter-search').value || '').toLowerCase();
+      const statusFilter = document.getElementById('filter-status').value;
+
+      const filteredVisitors = state.dashboardData.visitors.filter((v) => {
+        if (statusFilter !== 'all' && v['Visit Status'] !== statusFilter) return false;
+        if (!search) return true;
+        return [v['Visitor ID'], v['IP Address'], v['City'], v['Country'], v['Browser'], v['OS']]
+          .join(' ')
+          .toLowerCase()
+          .includes(search);
+      });
+
+      const visitorsTbody = document.getElementById('visitors-tbody');
+      if (!filteredVisitors.length) {
+        visitorsTbody.innerHTML = '<tr><td colspan="11" class="empty-cell">No matching visitor records.</td></tr>';
+      } else {
+        visitorsTbody.innerHTML = filteredVisitors
+          .map((v) => {
+            const statusClass = v['Visit Status'] === 'Returning' ? 'badge-returning' : 'badge-new';
+            const coords = v['Latitude'] !== '' && v['Longitude'] !== '' ? `${v['Latitude']}, ${v['Longitude']}` : '—';
+            const loc = [v['City'], v['State/Region'], v['Country']].filter(Boolean).join(', ');
+            return `
+          <tr>
+            <td><code>${escapeHtml(String(v['Visitor ID'] || '').slice(0, 16))}…</code></td>
+            <td><span class="badge ${statusClass}">${escapeHtml(v['Visit Status'] || 'New')}</span></td>
+            <td>${escapeHtml(String(v['Visit Count'] || 1))}</td>
+            <td>${escapeHtml(formatDate(v['Last Seen']))}</td>
+            <td>${escapeHtml(v['IP Address'] || '—')}</td>
+            <td>${escapeHtml(loc || '—')}</td>
+            <td>${escapeHtml(coords)}</td>
+            <td>${escapeHtml(v['ISP / Network'] || '—')}</td>
+            <td>${escapeHtml(`${v['Browser'] || ''} / ${v['OS'] || ''} / ${v['Device Type'] || ''}`)}</td>
+            <td>${escapeHtml(v['Screen Resolution'] || '—')}</td>
+            <td>${escapeHtml(v['Referrer URL'] || 'Direct')}</td>
+          </tr>
+        `;
+          })
+          .join('');
+      }
+
+      const clicksTbody = document.getElementById('clicks-tbody');
+      const clicks = state.dashboardData.clicks;
+      if (!clicks.length) {
+        clicksTbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No click events recorded yet.</td></tr>';
+      } else {
+        clicksTbody.innerHTML = clicks
+          .slice(0, 100)
+          .map(
+            (c) => `
+        <tr>
+          <td>${escapeHtml(formatDate(c['Timestamp']))}</td>
+          <td><code>${escapeHtml(String(c['Visitor ID'] || '').slice(0, 16))}…</code></td>
+          <td><code>${escapeHtml(c['Element Tag'] || '')}</code></td>
+          <td>${escapeHtml(c['Element Label'] || '')}</td>
+          <td>${escapeHtml(c['Target URL'] || '—')}</td>
+          <td>${escapeHtml(c['Page URL'] || '—')}</td>
+        </tr>
+      `
+          )
+          .join('');
+      }
+    }
+
+    function exportVisitorsCsv() {
+      const rows = state.dashboardData.visitors;
+      if (!rows.length) return;
+      const headers = Object.keys(rows[0]);
+      const csv = [
+        headers.join(','),
+        ...rows.map((row) =>
+          headers.map((h) => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(',')
+        ),
+      ].join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `locationgrasper-visitors-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+
+</html>
