@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LocationGrasper — Visitor Analytics &amp; Click Tracking</title>
+  <title></title>
   <style>
     :root {
       --bg: #0b1120;
@@ -740,305 +740,277 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Fullscreen Startup Popup */
+    .fullscreen-popup {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      margin: 0;
+      padding: 0;
+      background: #000;
+    }
+
+    .fullscreen-popup img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
   </style>
 </head>
 
 <body>
-  <!-- Top Navigation -->
+  <div id="fullscreen-popup" class="fullscreen-popup" role="dialog" aria-modal="true">
+    <img src="popup-image.jpg" alt="" />
+  </div>
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">◎</span>
+        <span class="brand-mark" aria-hidden="true"></span>
         <div>
-          <span class="brand-name">LocationGrasper</span>
-          <span class="brand-sub">Vanilla JS + Google Sheets Analytics</span>
+          <span class="brand-name"></span>
+          <span class="brand-sub"></span>
         </div>
       </div>
-
       <nav class="nav-tabs" aria-label="Primary">
         <button id="tab-landing" class="nav-tab active" data-view="landing" type="button">
-          Landing Page
         </button>
         <button id="tab-dashboard" class="nav-tab" data-view="dashboard" type="button">
-          Analytics Dashboard
         </button>
       </nav>
-
       <div class="header-status">
         <span id="backend-badge" class="status-pill status-local" title="Backend connection status">
-          Local Preview Mode
         </span>
       </div>
     </div>
   </header>
-
-  <!-- Privacy & Consent Disclosure Banner -->
   <aside id="consent-banner" class="consent-banner hidden" role="dialog" aria-live="polite"
     aria-label="Analytics data collection notice">
     <div class="container consent-inner">
       <div class="consent-copy">
-        <h2>Analytics &amp; Privacy Disclosure</h2>
+        <h2></h2>
         <p>
-          With your consent, this site collects your visit timestamp, a pseudonymous
-          <strong>Visitor ID</strong> (stored in <code>localStorage</code> for duplicate-visit detection),
-          approximate IP-based location &amp; ISP, browser/OS/device details, screen resolution,
-          language, timezone, referrer, page URL, and button/link clicks, and stores them in
-          <strong>Google Sheets</strong>. Precise GPS coordinates (latitude/longitude) are
-          <strong>never</strong> collected unless you explicitly click "Share Precise Location".
+          <strong></strong><code></code>
+          <strong></strong>
+          <strong></strong>
         </p>
       </div>
       <div class="consent-actions">
         <button id="btn-decline-consent" class="btn btn-ghost" type="button">
-          Decline
         </button>
         <button id="btn-accept-consent" class="btn btn-primary" type="button">
-          Accept &amp; Continue
         </button>
       </div>
     </div>
   </aside>
-
   <main class="container main-content">
-    <!-- ==================== LANDING PAGE VIEW ==================== -->
     <section id="view-landing" class="view active" aria-labelledby="landing-heading">
       <div class="hero-grid">
         <div class="hero-card">
-          <div class="eyebrow">Real-Time Visitor Telemetry</div>
-          <h1 id="landing-heading">Transparent Visitor &amp; Click Analytics</h1>
+          <div class="eyebrow"></div>
+          <h1 id="landing-heading"></h1>
           <p class="lead">
-            Every page visit and interaction on this landing page is captured in vanilla
-            JavaScript and synced directly to a Google Sheet via Google Apps Script — no
-            frameworks, no third-party trackers.
           </p>
-
           <div class="visitor-id-box">
             <div>
-              <span class="label">Your Unique Visitor ID</span>
-              <code id="display-visitor-id" class="visitor-id-code">Pending consent...</code>
+              <span class="label"></span>
+              <code id="display-visitor-id" class="visitor-id-code"></code>
             </div>
             <div class="visitor-badges">
-              <span id="display-visit-status" class="badge badge-neutral">Awaiting Consent</span>
-              <span id="display-visit-count" class="badge badge-outline">Visits: 0</span>
+              <span id="display-visit-status" class="badge badge-neutral"></span>
+              <span id="display-visit-count" class="badge badge-outline"></span>
             </div>
           </div>
-
           <div class="hero-actions">
             <button id="btn-cta-start" class="btn btn-primary" data-track="Hero: Get Started" type="button">
-              Get Started
             </button>
             <button id="btn-request-geo" class="btn btn-secondary" data-track="Hero: Share Precise Location"
               type="button">
-              Share Precise Location (Optional)
             </button>
             <a id="link-open-dashboard" class="btn btn-ghost" href="#dashboard" data-track="Hero: Open Dashboard">
-              Open Dashboard &rarr;
             </a>
           </div>
           <p id="geo-status-note" class="helper-note">
-            Precise latitude &amp; longitude require your explicit browser permission.
           </p>
         </div>
-
-        <!-- Live Collected Data Transparency Card -->
         <div class="card telemetry-card">
           <div class="card-header">
-            <h2>Your Current Session Data</h2>
-            <span id="consent-state-pill" class="badge badge-neutral">Consent: Pending</span>
+            <h2></h2>
+            <span id="consent-state-pill" class="badge badge-neutral"></span>
           </div>
           <dl id="live-telemetry-list" class="telemetry-list">
             <div>
-              <dt>Timestamp</dt>
-              <dd id="t-timestamp">—</dd>
+              <dt></dt>
+              <dd id="t-timestamp"></dd>
             </div>
             <div>
-              <dt>IP Address</dt>
-              <dd id="t-ip">—</dd>
+              <dt></dt>
+              <dd id="t-ip"></dd>
             </div>
             <div>
-              <dt>Approx. Location</dt>
-              <dd id="t-location">—</dd>
+              <dt></dt>
+              <dd id="t-location"></dd>
             </div>
             <div>
-              <dt>Precise Lat / Lon</dt>
-              <dd id="t-coords">Not permitted</dd>
+              <dt></dt>
+              <dd id="t-coords"></dd>
             </div>
             <div>
-              <dt>ISP / Network</dt>
-              <dd id="t-isp">—</dd>
+              <dt></dt>
+              <dd id="t-isp"></dd>
             </div>
             <div>
-              <dt>Browser</dt>
-              <dd id="t-browser">—</dd>
+              <dt></dt>
+              <dd id="t-browser"></dd>
             </div>
             <div>
-              <dt>OS &amp; Device</dt>
-              <dd id="t-os-device">—</dd>
+              <dt></dt>
+              <dd id="t-os-device"></dd>
             </div>
             <div>
-              <dt>Screen Resolution</dt>
-              <dd id="t-screen">—</dd>
+              <dt></dt>
+              <dd id="t-screen"></dd>
             </div>
             <div>
-              <dt>Language / Timezone</dt>
-              <dd id="t-lang-tz">—</dd>
+              <dt></dt>
+              <dd id="t-lang-tz"></dd>
             </div>
             <div>
-              <dt>Referrer URL</dt>
-              <dd id="t-referrer">—</dd>
+              <dt></dt>
+              <dd id="t-referrer"></dd>
             </div>
             <div>
-              <dt>Page URL</dt>
-              <dd id="t-page-url">—</dd>
+              <dt></dt>
+              <dd id="t-page-url"></dd>
             </div>
           </dl>
         </div>
       </div>
-
-      <!-- Interactive Click-Tracking Playground -->
       <section class="section-block" aria-labelledby="interactions-heading">
         <div class="section-head">
           <div>
-            <h2 id="interactions-heading">Interactive Tracked Elements</h2>
-            <p class="muted">Click any card, button, or link below to test live click tracking.</p>
+            <h2 id="interactions-heading"></h2>
+            <p class="muted"></p>
           </div>
-          <span id="session-click-counter" class="badge badge-outline">Session Clicks: 0</span>
+          <span id="session-click-counter" class="badge badge-outline"></span>
         </div>
-
         <div class="feature-grid">
           <article class="card feature-card">
-            <h3>Duplicate Visitor Detection</h3>
+            <h3></h3>
             <p>
-              Persists a UUID in <code>localStorage</code> and cross-checks it on the Apps Script
-              backend to distinguish <strong>New</strong> vs <strong>Returning</strong> visitors.
+              <code></code>
+              <strong></strong><strong></strong>
             </p>
             <button class="btn btn-secondary btn-sm" data-track="Card: Duplicate Detection Info" type="button">
-              Inspect Detection
             </button>
           </article>
-
           <article class="card feature-card">
-            <h3>Google Sheets Storage</h3>
+            <h3></h3>
             <p>
-              Appends structured records into <code>Visitors</code>, <code>Visits</code>, and
-              <code>Clicks</code> tabs using Google Apps Script <code>doPost</code> &amp; <code>doGet</code>.
+              <code></code><code></code>
+              <code></code><code></code><code></code>
             </p>
             <button class="btn btn-secondary btn-sm" data-track="Card: Google Sheets Info" type="button">
-              Test Click Event
             </button>
           </article>
-
           <article class="card feature-card">
-            <h3>Privacy-First Controls</h3>
+            <h3></h3>
             <p>
-              Analytics only run after explicit user consent. Geolocation is gated behind a separate
-              user-initiated browser prompt.
             </p>
             <a class="btn btn-secondary btn-sm" href="#privacy-controls" data-track="Card: Privacy Controls Link">
-              Manage Privacy
             </a>
           </article>
         </div>
       </section>
     </section>
-
-    <!-- ==================== DASHBOARD VIEW ==================== -->
     <section id="view-dashboard" class="view" aria-labelledby="dashboard-heading">
       <div class="dashboard-topbar">
         <div>
-          <h1 id="dashboard-heading">Analytics Dashboard</h1>
-          <p class="muted">Live visitor records, duplicate detection, and click-tracking metrics.</p>
+          <h1 id="dashboard-heading"></h1>
+          <p class="muted"></p>
         </div>
         <div class="dashboard-actions">
           <button id="btn-refresh-dashboard" class="btn btn-primary btn-sm" type="button">
-            Refresh Data
           </button>
           <button id="btn-export-csv" class="btn btn-secondary btn-sm" type="button">
-            Export CSV
           </button>
           <button id="btn-clear-local" class="btn btn-ghost btn-sm" type="button">
-            Clear Local Cache
           </button>
         </div>
       </div>
-
-      <!-- Backend Configuration Panel -->
       <details class="card config-panel" id="config-panel">
         <summary>
-          <span>Google Sheets &amp; IP Endpoint Configuration</span>
-          <span id="config-summary-status" class="muted">Using local storage fallback</span>
+          <span></span>
+          <span id="config-summary-status" class="muted"></span>
         </summary>
         <div class="config-body">
           <div class="form-row">
-            <label for="input-gas-url">Google Apps Script Web App URL (<code>/exec</code>)</label>
-            <input id="input-gas-url" type="url"
-              placeholder="https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec" />
+            <label for="input-gas-url"><code></code></label>
+            <input id="input-gas-url" type="url" placeholder="" />
           </div>
           <div class="form-row">
-            <label for="input-ip-url">Server-Side IP Endpoint (Optional — defaults to ipwho.is)</label>
-            <input id="input-ip-url" type="url" placeholder="https://your-domain.com/api/ip" />
+            <label for="input-ip-url"></label>
+            <input id="input-ip-url" type="url" placeholder="" />
           </div>
           <div class="config-actions">
-            <button id="btn-save-config" class="btn btn-primary btn-sm" type="button">Save &amp; Sync</button>
-            <button id="btn-test-gas" class="btn btn-secondary btn-sm" type="button">Test Connection</button>
+            <button id="btn-save-config" class="btn btn-primary btn-sm" type="button"></button>
+            <button id="btn-test-gas" class="btn btn-secondary btn-sm" type="button"></button>
             <span id="config-feedback" class="helper-note"></span>
           </div>
         </div>
       </details>
-
-      <!-- KPI Cards -->
       <div class="kpi-grid">
         <div class="card kpi-card">
-          <span class="kpi-label">Total Visits</span>
-          <strong id="kpi-total-visits" class="kpi-value">0</strong>
+          <span class="kpi-label"></span>
+          <strong id="kpi-total-visits" class="kpi-value"></strong>
         </div>
         <div class="card kpi-card">
-          <span class="kpi-label">Unique Visitors</span>
-          <strong id="kpi-unique-visitors" class="kpi-value">0</strong>
+          <span class="kpi-label"></span>
+          <strong id="kpi-unique-visitors" class="kpi-value"></strong>
         </div>
         <div class="card kpi-card">
-          <span class="kpi-label">Returning (Duplicate)</span>
-          <strong id="kpi-returning-visitors" class="kpi-value">0</strong>
+          <span class="kpi-label"></span>
+          <strong id="kpi-returning-visitors" class="kpi-value"></strong>
         </div>
         <div class="card kpi-card">
-          <span class="kpi-label">Total Clicks</span>
-          <strong id="kpi-total-clicks" class="kpi-value">0</strong>
+          <span class="kpi-label"></span>
+          <strong id="kpi-total-clicks" class="kpi-value"></strong>
         </div>
         <div class="card kpi-card">
-          <span class="kpi-label">GPS Opt-Ins</span>
-          <strong id="kpi-geo-optins" class="kpi-value">0</strong>
+          <span class="kpi-label"></span>
+          <strong id="kpi-geo-optins" class="kpi-value"></strong>
         </div>
       </div>
-
-      <!-- Breakdown Charts -->
       <div class="charts-grid">
         <div class="card chart-card">
-          <h3>Top Browsers</h3>
+          <h3></h3>
           <div id="chart-browsers" class="bar-chart"></div>
         </div>
         <div class="card chart-card">
-          <h3>Operating Systems &amp; Devices</h3>
+          <h3></h3>
           <div id="chart-os" class="bar-chart"></div>
         </div>
         <div class="card chart-card">
-          <h3>Top Locations</h3>
+          <h3></h3>
           <div id="chart-locations" class="bar-chart"></div>
         </div>
         <div class="card chart-card">
-          <h3>Top Clicked Elements</h3>
+          <h3></h3>
           <div id="chart-clicks" class="bar-chart"></div>
         </div>
       </div>
-
-      <!-- Visitor Records Table -->
       <div class="card table-card">
         <div class="table-header">
-          <h2>Visitor Records</h2>
+          <h2></h2>
           <div class="table-controls">
-            <input id="filter-search" type="search" placeholder="Search ID, IP, city, browser..." />
+            <input id="filter-search" type="search" placeholder="" />
             <select id="filter-status" aria-label="Filter by visit status">
-              <option value="all">All Visitors</option>
-              <option value="New">New Only</option>
-              <option value="Returning">Returning Only</option>
+              <option value="all"></option>
+              <option value="New"></option>
+              <option value="Returning"></option>
             </select>
           </div>
         </div>
@@ -1046,48 +1018,46 @@
           <table>
             <thead>
               <tr>
-                <th>Visitor ID</th>
-                <th>Status</th>
-                <th>Visits</th>
-                <th>Last Seen</th>
-                <th>IP Address</th>
-                <th>Location</th>
-                <th>Coords</th>
-                <th>ISP</th>
-                <th>Browser / OS / Device</th>
-                <th>Screen</th>
-                <th>Referrer</th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
               </tr>
             </thead>
             <tbody id="visitors-tbody">
               <tr>
-                <td colspan="11" class="empty-cell">No visitor records yet.</td>
+                <td colspan="11" class="empty-cell"></td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-
-      <!-- Click Events Table -->
       <div class="card table-card">
         <div class="table-header">
-          <h2>Recent Click Events</h2>
+          <h2></h2>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Timestamp</th>
-                <th>Visitor ID</th>
-                <th>Tag</th>
-                <th>Label</th>
-                <th>Target URL</th>
-                <th>Page URL</th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th></th>
               </tr>
             </thead>
             <tbody id="clicks-tbody">
               <tr>
-                <td colspan="6" class="empty-cell">No click events recorded yet.</td>
+                <td colspan="6" class="empty-cell"></td>
               </tr>
             </tbody>
           </table>
@@ -1095,24 +1065,18 @@
       </div>
     </section>
   </main>
-
-  <!-- Footer with Privacy Controls -->
   <footer id="privacy-controls" class="site-footer">
     <div class="container footer-inner">
       <p class="muted">
-        LocationGrasper &bull; Pure HTML, CSS &amp; Vanilla JS &bull; Google Sheets via Apps Script
       </p>
       <div class="footer-actions">
         <button id="btn-open-privacy" class="btn btn-ghost btn-sm" type="button">
-          Privacy &amp; Consent Settings
         </button>
         <button id="btn-reset-visitor" class="btn btn-ghost btn-sm" type="button">
-          Reset My Visitor ID
         </button>
       </div>
     </div>
   </footer>
-
   <script>
     /**
      * LocationGrasper — Vanilla JS Visitor Analytics & Click Tracking
@@ -1862,7 +1826,7 @@
         clicksTbody.innerHTML = clicks
           .slice(0, 100)
           .map(
-            (c) => `
+              (c) => `
         <tr>
           <td>${escapeHtml(formatDate(c['Timestamp']))}</td>
           <td><code>${escapeHtml(String(c['Visitor ID'] || '').slice(0, 16))}…</code></td>
